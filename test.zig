@@ -162,14 +162,14 @@ test {
 test {
     var t = time.DateTime.initUnix(1330502962);
     try expectFmt(t, "Z", "+00:00");
-    t.z_offset += 31;
+    t.z_offset += 7 * 60 + 45;
     try expectFmt(t, "Z", "+07:45");
-    t.z_offset -= 65;
+    t.z_offset -= 16 * 60 + 15;
     try expectFmt(t, "Z", "-08:30");
 }
 test {
     var t1 = time.DateTime.init(2026, 7, 10, 11, 14, 45, 0);
-    t1.z_offset -= 28;
+    t1.z_offset -= 7 * 60;
     try expectFmt(t1, "Z", "-07:00");
     var t2 = time.DateTime.init(2026, 7, 10, 18, 14, 45, 0);
     try expectFmt(t2, "Z", "+00:00");
@@ -225,11 +225,16 @@ test {
 }
 
 test {
-    const t = time.DateTime.initOffsetUnix(1605682949, -28800 / 60 / 15);
+    const t = time.DateTime.initOffsetUnix(1605682949, -28800 / 60);
     try expect(&t.formatStatic("ddd MMM DD HH:mm:ss YYYY ZZ DDDD WW")).toEqualString("Tue Nov 17 23:02:29 2020 -0800 322 47");
 }
 
 test {
     const t = time.DateTime.epoch;
     try expect(&t.formatStatic("ddd MMM DD HH:mm:ss YYYY ZZ DDDD WW")).toEqualString("Mon Jan 01 00:00:00 0001 +0000 001 01");
+}
+
+test {
+    const t = time.DateTime.initOffsetUnix(1320969611, 40260 / 60);
+    try expect(&t.formatStatic("ddd MMM DD HH:mm:ss YYYY ZZ DDDD WW")).toEqualString("Fri Nov 11 11:11:11 2011 +1111 315 46");
 }

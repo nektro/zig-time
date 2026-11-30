@@ -17,8 +17,8 @@ pub const DateTime = struct {
     days: u8,
     months: u8,
     years: u16,
-    /// increments of 15min
-    z_offset: i8,
+    /// minutes
+    z_offset: i16,
 
     pub fn initUnixMs(unix: u64) DateTime {
         return epoch_unix.addMs(unix);
@@ -28,14 +28,14 @@ pub const DateTime = struct {
         return epoch_unix.addSecs(unix);
     }
 
-    pub fn initOffsetUnix(unix: i64, offset: i8) DateTime {
-        var result: DateTime = .initUnix(@intCast(unix + (@as(i64, offset) * 15 * s_per_min)));
+    pub fn initOffsetUnix(unix: u64, offset: i16) DateTime {
+        var result: DateTime = .initUnix(extras.safeAdd(unix, (@as(i32, offset) * s_per_min)));
         result.z_offset = offset;
         return result;
     }
 
-    pub fn initOffsetUnixMs(unix: i64, offset: i8) DateTime {
-        var result: DateTime = .initUnixMs(@intCast(unix + (@as(i64, offset) * 15 * ms_per_min)));
+    pub fn initOffsetUnixMs(unix: u64, offset: i16) DateTime {
+        var result: DateTime = .initUnixMs(extras.safeAdd(unix, (@as(i32, offset) * ms_per_min)));
         result.z_offset = offset;
         return result;
     }
@@ -55,8 +55,8 @@ pub const DateTime = struct {
         return initUnixMs(@intCast(milliTimestamp()));
     }
 
-    pub fn nowAtOffset(offset: i8) DateTime {
-        return initOffsetUnixMs(milliTimestamp(), offset);
+    pub fn nowAtOffset(offset: i16) DateTime {
+        return initOffsetUnixMs(@intCast(milliTimestamp()), offset);
     }
 
     pub const epoch = DateTime{
@@ -277,7 +277,7 @@ pub const DateTime = struct {
         res += @as(u64, self.minutes) * ms_per_min;
         res += @as(u64, self.hours) * ms_per_hour;
         res += self.daysSinceUnixEpoch() * ms_per_day;
-        res = extras.safeAdd(res, @as(i32, -self.z_offset) * 15 * ms_per_min);
+        res = extras.safeAdd(res, @as(i32, -self.z_offset) * ms_per_min);
         return res;
     }
 
@@ -296,16 +296,16 @@ pub const DateTime = struct {
         return res;
     }
 
-    /// the timezone offset is stored as a signed amount of 15-min increments.
+    /// the timezone offset is stored as a signed amount of minutes.
     /// the structure of the return value is .{ sign, hrs, mins }.
     /// 'sign' will be either '+' or '-'
-    pub fn tz_parts(self: DateTime) [3]u8 {
+    pub fn tz_parts(self: DateTime) struct { u8, u16, u16 } {
         const o = self.z_offset;
         const a = @abs(o);
         return .{
             if (o < 0) '-' else '+',
-            a / 4,
-            (a % 4) * 15,
+            a / 60,
+            a % 60,
         };
     }
 
@@ -389,8 +389,8 @@ pub const DateTime = struct {
                     .SS => try writer.print("{:0>2}", .{self.ms / 10}),
                     .SSS => try writer.print("{:0>3}", .{self.ms}),
 
-                    .Z => try writer.print("{c}{:0>2}:{:0>2}", toTuple(self.tz_parts())),
-                    .ZZ => try writer.print("{c}{:0>2}{:0>2}", toTuple(self.tz_parts())),
+                    .Z => try writer.print("{c}{:0>2}:{:0>2}", self.tz_parts()),
+                    .ZZ => try writer.print("{c}{:0>2}{:0>2}", self.tz_parts()),
 
                     .x => try writer.print("{}", .{self.toUnixMilli()}),
                     .X => try writer.print("{}", .{self.toUnix()}),
@@ -736,12 +736,6 @@ fn wrap(val: u16, at: u16) u16 {
     return if (tmp == 0) at else tmp;
 }
 
-fn toTuple(array: anytype) @Tuple(&@as([array.len]type, @splat(std.meta.Child(@TypeOf(array))))) {
-    var result: @Tuple(&@as([array.len]type, @splat(std.meta.Child(@TypeOf(array))))) = undefined;
-    inline for (array, 0..) |v, i| result[i] = v;
-    return result;
-}
-
 pub const Duration = struct {
     ms: i64,
 };
@@ -786,15 +780,15 @@ pub fn nanoTimestamp() i128 {
 }
 
 pub fn microTimestamp() i64 {
-    return @as(i64, @intCast(@divFloor(nanoTimestamp(), ns_per_us)));
+    return @intCast(@divFloor(nanoTimestamp(), ns_per_us));
 }
 
 pub fn milliTimestamp() i64 {
-    return @as(i64, @intCast(@divFloor(nanoTimestamp(), ns_per_ms)));
+    return @intCast(@divFloor(nanoTimestamp(), ns_per_ms));
 }
 
 pub fn timestamp() i64 {
-    return @as(i64, @intCast(@divFloor(nanoTimestamp(), ns_per_s)));
+    return @intCast(@divFloor(nanoTimestamp(), ns_per_s));
 }
 
 pub const Instant = struct {
