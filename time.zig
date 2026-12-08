@@ -833,3 +833,17 @@ pub const Timer = struct {
         return current.since(self.started);
     }
 };
+
+// "-0700" -> -420
+pub fn parseOffset(input: *const [5]u8) !i16 {
+    if (input[0] != '-' and input[0] != '+') return error.BadOffset;
+    const sign: i8 = if (input[0] == '+') 1 else -1;
+    const hrs = try extras.parseDigits(u8, input[1..][0..2], 10);
+    const mins = try extras.parseDigits(u8, input[3..][0..2], 10);
+    var result: i16 = 0;
+    result += hrs;
+    result *= 60;
+    result += mins;
+    result *= sign;
+    return result;
+}
