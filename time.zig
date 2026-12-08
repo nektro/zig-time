@@ -663,6 +663,21 @@ pub const format = struct {
     pub const llll = "ddd, " ++ lll;
 };
 
+pub const Month = enum {
+    Jan,
+    Feb,
+    Mar,
+    Apr,
+    May,
+    Jun,
+    Jul,
+    Aug,
+    Sep,
+    Oct,
+    Nov,
+    Dec,
+};
+
 pub const WeekDay = enum {
     Sun,
     Mon,
