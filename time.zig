@@ -634,6 +634,24 @@ pub const PlainYear = struct {
     }
 };
 
+pub const PlainMonth = struct {
+    months: u8,
+
+    pub fn parse(s: []const u8) !@This() {
+        const n = try extras.parseDigits(u8, s, 10);
+        if (n < 1) return error.Overflow;
+        if (n > 12) return error.Overflow;
+        return .{ .months = n - 1 };
+    }
+
+    pub fn bytestring(p: @This()) [2]u8 {
+        var buf: [2]u8 = undefined;
+        var fbs: nio.FixedBufferStream([]u8) = .init(&buf);
+        nio.fmt.formatInt(p.months + 1, 10, .lower, .{ .alignment = .right, .fill = '0', .width = 2 }, &fbs) catch unreachable;
+        return buf;
+    }
+};
+
 pub const PlainYearMonth = struct {
     years: u16,
     months: u8,
