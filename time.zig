@@ -684,6 +684,35 @@ pub const PlainDate = struct {
     years: u16,
     months: u8,
     days: u8,
+
+    pub fn parse(s: []const u8) !@This() {
+        var iter = std.mem.splitScalar(u8, s, '-');
+        const y: PlainYear = try .parse(iter.next() orelse return error.EndOfStream);
+        const m: PlainMonth = try .parse(iter.next() orelse return error.EndOfStream);
+        const d: PlainDay = try .parse(iter.next() orelse return error.EndOfStream);
+        return .{ .years = y.years, .months = m.months, .days = d.days };
+    }
+
+    pub fn bytestring(p: @This()) [10]u8 {
+        const y: PlainYear = .{ .years = p.years };
+        const m: PlainMonth = .{ .months = p.months };
+        const d: PlainDay = .{ .days = p.days };
+        return y.bytestring() ++ "-".* ++ m.bytestring() ++ "-".* ++ d.bytestring();
+    }
+
+    pub fn at(p: @This(), t: PlainTime, z_offset: i16) DateTime {
+        const pure: DateTime = .{
+            .years = p.years,
+            .months = p.months,
+            .days = p.days,
+            .hours = t.hours,
+            .minutes = t.minutes,
+            .seconds = t.seconds,
+            .ms = t.ms,
+            .z_offset = 0,
+        };
+        return .initOffsetUnixMs(pure.toUnixMilli(), z_offset);
+    }
 };
 
 pub const PlainTime = struct {
@@ -691,6 +720,9 @@ pub const PlainTime = struct {
     minutes: u8,
     seconds: u8,
     ms: u16,
+
+    pub const midnight: PlainTime = .{ .hours = 0, .minutes = 0, .seconds = 0, .ms = 0 };
+    pub const noon: PlainTime = .{ .hours = 11, .minutes = 0, .seconds = 0, .ms = 0 };
 };
 
 pub const PlainDateTime = struct {
