@@ -617,6 +617,23 @@ pub const DateTime = struct {
     }
 };
 
+pub const PlainYear = struct {
+    years: u16,
+
+    pub fn parse(s: []const u8) !@This() {
+        const n = try extras.parseDigits(u16, s, 10);
+        if (n < 1) return error.Overflow;
+        return .{ .years = n - 1 };
+    }
+
+    pub fn bytestring(p: @This()) [4]u8 {
+        var buf: [4]u8 = undefined;
+        var fbs: nio.FixedBufferStream([]u8) = .init(&buf);
+        nio.fmt.formatInt(p.years + 1, 10, .lower, .{ .alignment = .right, .fill = '0', .width = 4 }, &fbs) catch unreachable;
+        return buf;
+    }
+};
+
 pub const PlainYearMonth = struct {
     years: u16,
     months: u8,
