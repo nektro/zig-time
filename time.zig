@@ -722,7 +722,7 @@ pub const PlainTime = struct {
     ms: u16,
 
     pub const midnight: PlainTime = .{ .hours = 0, .minutes = 0, .seconds = 0, .ms = 0 };
-    pub const noon: PlainTime = .{ .hours = 11, .minutes = 0, .seconds = 0, .ms = 0 };
+    pub const noon: PlainTime = .{ .hours = 12, .minutes = 0, .seconds = 0, .ms = 0 };
 };
 
 pub const PlainDateTime = struct {
