@@ -765,6 +765,12 @@ pub const Month = enum {
     Oct,
     Nov,
     Dec,
+
+    pub fn name(m: Month) *const [3:0]u8 {
+        return switch (m) {
+            inline else => |o| @tagName(o),
+        };
+    }
 };
 
 pub const WeekDay = enum {
