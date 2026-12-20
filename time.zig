@@ -650,6 +650,10 @@ pub const PlainMonth = struct {
         nio.fmt.formatInt(p.months + 1, 10, .lower, .{ .alignment = .right, .fill = '0', .width = 2 }, &fbs) catch unreachable;
         return buf;
     }
+
+    pub fn e(p: @This()) Month {
+        return @fromBackingInt(@intCast(p.months));
+    }
 };
 
 pub const PlainDay = struct {
